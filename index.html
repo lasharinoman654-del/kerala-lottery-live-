@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kerala Lottery - Ticket Booking & Results</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #eef2f7;
+      color: #111827;
+      margin: 0;
+      padding: 0;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #f8fafc;
+      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .view-section { display: none; animation: fadeIn 0.2s ease-out; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .winner-card-glow {
+      animation: popIn 0.3s ease-out;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);
+    }
+    .bg-hero-gradient { background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%); }
+    .bg-header-blue { background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); }
+    .btn-pink { background: linear-gradient(90deg, #ec4899 0%, #db2777 100%); }
+    .card-soft {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid #f1f5f9;
+    }
+    .ticket-btn {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      border-radius: 12px;
+      padding: 12px 6px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ticket-btn:active { transform: scale(0.95); }
+    .ticket-btn.selected, .ticket-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.35);
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.18s ease-out; }
+    .banner-standard { background: linear-gradient(120deg, #065f46 0%, #10b981 45%, #facc15 100%); }
+    .banner-bumper { background: linear-gradient(120deg, #991b1b 0%, #dc2626 48%, #f59e0b 100%); }
+    .banner-basic { background: linear-gradient(120deg, #92400e 0%, #d97706 50%, #fde047 100%); }
+    .banner-premium { background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 52%, #38bdf8 100%); }
+    .banner-damaka { background: linear-gradient(120deg, #4c1d95 0%, #7c3aed 50%, #f43f5e 100%); }
+  </style>
+  <script type="module" crossorigin src="/Kerala-lottery-live./assets/index-C8EdAY1u.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. STICKY HEADER -->
+    <header class="bg-header-blue text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+      <button type="button" onclick="navigateTo('homeView')" class="flex items-center gap-2 focus:outline-none">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M22 10V6c0-1.11-.9-2-2-2H4c-1.1 0-1.99.89-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/>
+        </svg>
+        <span class="font-bold text-lg tracking-tight">Kerala Lottery</span>
+      </button>
+
+      <div id="headerHomeIcons" class="flex items-center gap-3">
+        <button type="button" onclick="openModal('searchModal')" aria-label="Search" class="p-1.5 rounded-full hover:bg-white/15 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+        </button>
+        <button type="button" onclick="openModal('notificationsModal')" aria-label="Notifications" class="p-1.5 rounded-full hover:bg-white/15 transition relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span class="w-2 h-2 bg-rose-400 rounded-full absolute top-1.5 right-1.5"></span>
+        </button>
+      </div>
+
+      <div id="headerCartIcon" class="hidden items-center gap-2">
+        <button type="button" onclick="handleCartClick()" aria-label="Cart" class="p-1.5 rounded-full hover:bg-white/15 transition relative flex items-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13l-1.5 7.5M17 13l1.5 7.5M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+          </svg>
+          <span id="headerCartBadge" class="hidden -mt-4 -ml-2 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. HOME VIEW -->
+    <main id="homeView" class="view-section active flex-1">
+      <section class="bg-hero-gradient text-white text-center px-5 py-9 shadow-inner">
+        <h1 class="text-2xl font-extrabold tracking-tight">Kerala Lottery</h1>
+        <p class="text-sm text-blue-100 mt-2 font-medium">Book Tickets • Track Orders • Check Results</p>
+        <button type="button" onclick="navigateTo('ticketsView')" class="mt-6 bg-white text-blue-700 font-bold text-sm px-8 py-3 rounded-full shadow-lg hover:bg-blue-50 active:scale-95 transition">
+          Book Ticket
+        </button>
+      </section>
+
+      <section class="px-4 pt-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">Quick Services</h2>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md mb-3">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2z"/></svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Ticket Booking</h3>
+            <button type="button" onclick="navigateTo('ticketsView')" class="btn-pink w-full text-white text-xs font-bold py-2.5 rounded-lg shadow">Open</button>
+          </div>
+
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-blue-500 text-white flex items-center justify-center shadow-md mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Track Order</h3>
+            <button type="button" onclick="openModal('trackOrderModal')" class="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold py-2.5 rounded-lg shadow">Track</button>
+          </div>
+
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-amber-400 text-white flex items-center justify-center shadow-md mb-3">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 003.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Lottery Result</h3>
+            <button type="button" onclick="openModal('resultModal')" class="w-full bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold py-2.5 rounded-lg shadow">View</button>
+          </div>
+
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md mb-3">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Contact Us</h3>
+            <button type="button" onclick="openModal('contactModal')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-lg shadow">Call</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-4 pt-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">Popular Lottery</h2>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md mb-2.5">★</div>
+            <h3 class="text-sm font-bold text-slate-800">Win Win</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Weekly Lottery</p>
+            <button type="button" onclick="navigateTo('ticketsView')" class="w-full bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-lg shadow">View</button>
+          </div>
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-md mb-2.5">◆</div>
+            <h3 class="text-sm font-bold text-slate-800">Akshaya</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Weekly Draw</p>
+            <button type="button" onclick="navigateTo('ticketsView')" class="w-full bg-amber-400 text-slate-900 text-xs font-bold py-2.5 rounded-lg shadow">View</button>
+          </div>
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md mb-2.5">🎁</div>
+            <h3 class="text-sm font-bold text-slate-800">Karunya</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Special Lottery</p>
+            <button type="button" onclick="navigateTo('ticketsView')" class="w-full bg-rose-500 text-white text-xs font-bold py-2.5 rounded-lg shadow">View</button>
+          </div>
+          <div class="card-soft p-4 flex flex-col items-center text-center">
+            <div class="w-14 h-14 rounded-full bg-teal-500 text-white flex items-center justify-center shadow-md mb-2.5">💳</div>
+            <h3 class="text-sm font-bold text-slate-800">Nirmal</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Monthly Lottery</p>
+            <button type="button" onclick="navigateTo('ticketsView')" class="w-full bg-teal-500 text-white text-xs font-bold py-2.5 rounded-lg shadow">View</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-4 pt-6">
+        <div class="bg-blue-600 text-white rounded-2xl p-6 text-center shadow-lg">
+          <h3 class="text-lg font-extrabold">🎁 Special Offer</h3>
+          <p class="text-xs text-blue-100 mt-1.5 mb-4">Book multiple tickets and get exclusive benefits.</p>
+          <button type="button" onclick="navigateTo('ticketsView')" class="bg-white text-blue-700 font-bold text-xs px-7 py-2.5 rounded-full shadow">Book Now</button>
+        </div>
+      </section>
+
+      <section class="px-4 pt-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">Lottery Statistics</h2>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="card-soft py-4 px-2 text-center"><div class="text-xl font-extrabold text-blue-600">500+</div><div class="text-[11px] text-slate-500 mt-0.5">Tickets</div></div>
+          <div class="card-soft py-4 px-2 text-center"><div class="text-xl font-extrabold text-emerald-600">50+</div><div class="text-[11px] text-slate-500 mt-0.5">Winners</div></div>
+          <div class="card-soft py-4 px-2 text-center"><div class="text-xl font-extrabold text-rose-500">10+</div><div class="text-[11px] text-slate-500 mt-0.5">Draws</div></div>
+        </div>
+      </section>
+
+      <section class="px-4 pt-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">Latest Winners</h2>
+        <div class="space-y-3">
+          <div class="card-soft p-3.5 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold">RD</div>
+            <div><h4 class="text-sm font-bold text-slate-900">Rekha davi</h4><p class="text-xs text-slate-500">Won ₹2,500,000</p></div>
+          </div>
+          <div class="card-soft p-3.5 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-amber-400 text-white flex items-center justify-center font-bold">SH</div>
+            <div><h4 class="text-sm font-bold text-slate-900">Sagar Hatti</h4><p class="text-xs text-slate-500">Won ₹2,500,000</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-4 pt-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">Latest Updates</h2>
+        <div class="space-y-2.5">
+          <div class="bg-blue-50 border border-blue-200 text-blue-800 rounded-xl px-4 py-3 text-xs font-semibold">📢 New lottery tickets available now.</div>
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-4 py-3 text-xs font-semibold">✅ Result published successfully.</div>
+        </div>
+      </section>
+
+      <section class="px-4 pt-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">Customer Reviews</h2>
+        <div class="card-soft p-4">
+          <div class="text-amber-400 text-sm mb-1.5">★★★★★</div>
+          <p class="text-xs text-slate-700">"Easy ticket booking and fast result checking experience."</p>
+          <p class="text-xs font-bold text-slate-900 mt-2">- User Review</p>
+        </div>
+      </section>
+
+      <section class="px-4 pt-6 pb-6">
+        <div class="bg-slate-900 text-white rounded-2xl p-6 text-center shadow-lg">
+          <h3 class="text-lg font-extrabold">Need Help?</h3>
+          <p class="text-xs text-slate-300 mt-1.5 mb-4">Our support team is available for assistance.</p>
+          <button type="button" onclick="openModal('contactModal')" class="bg-white text-slate-900 font-bold text-xs px-7 py-2.5 rounded-full shadow">Contact Support</button>
+        </div>
+      </section>
+
+      <footer class="bg-slate-950 text-slate-300 text-center px-4 py-6">
+        <div class="text-sm font-bold text-white">Kerala Lottery App</div>
+        <div class="flex items-center justify-center gap-4 text-[11px] text-slate-400 mt-2">
+          <button type="button" onclick="openModal('trackOrderModal')" class="hover:text-white">Track</button>
+          <button type="button" onclick="openModal('contactModal')" class="hover:text-white">Contact</button>
+          <button type="button" onclick="openAdminGate()" class="hover:text-white font-semibold text-amber-300">Admin Result</button>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-3">© 2026 All Rights Reserved</div>
+      </footer>
+    </main>
+
+    <!-- 3. TICKET SELECTION VIEW -->
+    <main id="ticketsView" class="view-section flex-1 pb-24">
+      <div class="bg-hero-gradient text-white text-center px-4 py-5 shadow">
+        <h2 class="text-xl font-extrabold">Book Lottery Ticket</h2>
+        <p class="text-xs text-blue-100 mt-1">Select your lucky numbers and confirm booking</p>
+      </div>
+      <div id="ticketCategoriesContainer" class="px-3.5 pt-4 space-y-6"></div>
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 z-30">
+        <button type="button" onclick="openModal('confirmModal')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-full shadow-lg flex items-center justify-center gap-2">
+          <span id="confirmBarText">Confirm Selected Tickets</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 4. CHECKOUT VIEW -->
+    <main id="checkoutView" class="view-section flex-1 pb-8">
+      <div class="bg-hero-gradient text-white text-center px-4 py-5 shadow">
+        <h2 class="text-xl font-extrabold">Book Lottery Ticket</h2>
+        <p class="text-xs text-blue-100 mt-1">Select your lucky numbers and confirm booking</p>
+      </div>
+
+      <div class="px-4 pt-4 space-y-4">
+        <div class="card-soft p-4">
+          <div class="text-sm font-bold text-slate-900 mb-3">🎟️ Selected Tickets</div>
+          <div id="checkoutTicketsList" class="hidden"></div>
+          <div id="checkoutTicketBadges" class="flex flex-wrap gap-2 mb-3"></div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-blue-800 space-y-1">
+            <div class="text-xs font-bold">Total Tickets : <span id="checkoutTotalCount">0</span></div>
+            <div class="text-sm font-extrabold">Total Amount : ₹<span id="checkoutTotalAmount">0.00</span></div>
+          </div>
+        </div>
+
+        <div class="card-soft p-4">
+          <form id="bookingForm" onsubmit="submitBooking(event)" class="space-y-4">
+            <div>
+              <label for="custName" class="block text-xs font-bold text-slate-700 mb-1.5">Full Name</label>
+              <input id="custName" type="text" required placeholder="Enter your name" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="custPhone" class="block text-xs font-bold text-slate-700 mb-1.5">Mobile Number</label>
+              <input id="custPhone" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10 digit mobile number" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="custState" class="block text-xs font-bold text-slate-700 mb-1.5">Choose State</label>
+              <select id="custState" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="">Select State</option>
+                <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                <option value="Assam">Assam</option>
+                <option value="Bihar">Bihar</option>
+                <option value="Chandigarh">Chandigarh</option>
+                <option value="Chhattisgarh">Chhattisgarh</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Goa">Goa</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                <option value="Jharkhand">Jharkhand</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Odisha">Odisha</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+                <option value="West Bengal">West Bengal</option>
+              </select>
+            </div>
+            <div>
+              <label for="custPin" class="block text-xs font-bold text-slate-700 mb-1.5">Pin Code</label>
+              <input id="custPin" type="text" required pattern="[0-9]{6}" maxlength="6" placeholder="Enter pincode" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl" />
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input id="custTerms" type="checkbox" checked required class="w-4 h-4 rounded text-blue-600" />
+              <span>I agree to <span class="text-blue-600 font-semibold">Terms &amp; Privacy Policy</span></span>
+            </label>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 rounded-full shadow-lg">Book Now</button>
+          </form>
+          <div class="flex items-center justify-center gap-3 text-xs font-semibold text-blue-600 mt-4">
+            <button type="button" onclick="navigateTo('ticketsView')" class="hover:underline">Change Ticket</button>
+            <span class="text-slate-300">|</span>
+            <button type="button" onclick="navigateTo('homeView')" class="hover:underline">Home</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 5. PAYMENT VIEW -->
+    <main id="paymentView" class="view-section flex-1 pb-24">
+      <div class="bg-hero-gradient text-white text-center px-4 py-5 shadow">
+        <h2 class="text-xl font-extrabold">Complete Payment</h2>
+        <p class="text-xs text-blue-100 mt-1">Secure lottery ticket booking</p>
+      </div>
+      <div class="px-4 pt-4 space-y-4">
+        <div class="card-soft p-4 space-y-1.5 text-xs text-slate-700">
+          <div class="text-sm font-bold text-blue-700 mb-2">👤 Customer Details</div>
+          <div id="payName" class="text-sm font-extrabold text-slate-900">Customer Name</div>
+          <div>📱 <span id="payPhone">0000000000</span></div>
+          <div>📍 <span id="payState">State</span></div>
+          <div>📮 <span id="payPin">000000</span></div>
+          <div class="pt-1 font-bold text-slate-900">Booking ID: <span id="payBookingId" class="text-blue-700">KL2026000000</span></div>
+        </div>
+
+        <div class="card-soft p-4">
+          <div class="text-sm font-bold text-rose-600 mb-2.5">🎟️ Selected Tickets</div>
+          <div id="payTicketBadges" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold text-slate-600">💰 Total Amount</div>
+          <div id="payTotalAmount" class="text-2xl font-black text-blue-700 mt-0.5">₹0.00</div>
+        </div>
+
+        <div class="card-soft p-4 text-center">
+          <h3 class="text-sm font-extrabold text-blue-700 mb-3">💳 Payment Options</h3>
+          <div class="inline-block bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+            <svg id="qrSvg" class="w-40 h-40 mx-auto" viewBox="0 0 21 21" shape-rendering="crispEdges"></svg>
+            <div class="text-[10px] font-mono text-slate-600 mt-2">UPI ID: 7644947006@okbizaxis</div>
+          </div>
+          <div class="space-y-2.5 mt-3">
+            <button type="button" onclick="alert('Opening Google Pay (demo)...')" class="w-full bg-emerald-600 text-white font-bold text-xs py-2.5 rounded-full">Google Pay</button>
+            <button type="button" onclick="alert('Opening Paytm (demo)...')" class="w-full bg-sky-500 text-white font-bold text-xs py-2.5 rounded-full">Paytm</button>
+            <button type="button" onclick="alert('Opening UPI app chooser (demo)...')" class="w-full bg-slate-900 text-white font-bold text-xs py-2.5 rounded-full">Other UPI Apps</button>
+          </div>
+        </div>
+
+        <div class="card-soft p-4 space-y-1.5 text-xs text-slate-700">
+          <h3 class="text-sm font-extrabold text-blue-700 mb-2">🏦 Bank Transfer</h3>
+          <div><span class="font-bold">Account Holder Name:</span> Kerala Government Lottery</div>
+          <div><span class="font-bold">Bank Name:</span> Kerala Lottery</div>
+          <div><span class="font-bold">Account Number:</span> 7644947006@okbizaxis</div>
+          <div><span class="font-bold">IFSC Code:</span> KERALALOTT</div>
+        </div>
+
+        <div class="card-soft p-4">
+          <h3 class="text-sm font-extrabold text-blue-700 mb-2">📲 Payment Confirmation</h3>
+          <input id="txnRef" type="text" placeholder="UPI / Transaction reference" class="w-full px-3.5 py-2.5 text-xs border border-slate-300 rounded-xl mb-2.5" />
+          <input id="paymentProof" type="file" accept="image/*" class="hidden" />
+          <div class="space-y-2">
+            <button type="button" onclick="document.getElementById('paymentProof').click()" class="w-full bg-blue-600 text-white font-bold text-xs py-2.5 rounded-full">Upload Payment Screenshot</button>
+            <button type="button" onclick="confirmReference()" class="w-full bg-blue-600 text-white font-bold text-xs py-2.5 rounded-full">Submit Payment Reference</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 text-xs font-semibold text-blue-600 pt-1">
+          <button type="button" onclick="navigateTo('ticketsView')" class="hover:underline">← Book More Ticket</button>
+          <span class="text-slate-300">|</span>
+          <button type="button" onclick="navigateTo('homeView')" class="hover:underline">Home</button>
+        </div>
+      </div>
+
+      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 z-30">
+        <div id="paymentStatusBanner" class="w-full bg-emerald-600 text-white font-bold text-sm py-2.5 rounded-full text-center">
+          <span id="paymentStatusText">Payment Pending</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- CONFIRM MODAL -->
+    <div id="confirmModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'confirmModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl">
+        <h3 class="text-lg font-extrabold text-slate-900">Confirm Tickets</h3>
+        <div class="mt-3 text-xs text-slate-600">Selected Tickets:</div>
+        <div id="confirmModalTickets" class="mt-1 text-sm font-extrabold text-slate-900 break-words"></div>
+        <div class="mt-5 flex items-center gap-2.5">
+          <button id="confirmBookingBtn" type="button" onclick="closeModal('confirmModal'); goToCheckout();" class="flex-1 bg-emerald-600 text-white font-bold text-xs py-3 rounded-xl">CONFIRM BOOKING</button>
+          <button type="button" onclick="closeModal('confirmModal')" class="px-5 bg-slate-200 text-slate-800 font-bold text-xs py-3 rounded-xl">CANCEL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACK ORDER MODAL (TICKET NUMBER + MOBILE NUMBER) -->
+    <div id="trackOrderModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'trackOrderModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[380px] p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Track Order &amp; Result</h3>
+          <button type="button" onclick="closeModal('trackOrderModal')" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">Enter Ticket Number and Mobile Number to check your result.</p>
+        <div class="space-y-2.5">
+          <input id="trackTicketInput" type="text" placeholder="Ticket / Lottery Number (e.g., VL956026)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          <input id="trackPhoneInput" type="tel" maxlength="10" placeholder="Mobile Number (10 digits)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          <button type="button" onclick="checkTicketResult()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 rounded-xl">Check Result</button>
+        </div>
+        <div id="trackResult" class="mt-4"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN PASSWORD GATE MODAL -->
+    <div id="adminAuthModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'adminAuthModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Admin Password</h3>
+          <button type="button" onclick="closeModal('adminAuthModal')" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+        </div>
+        <form onsubmit="verifyAdminPassword(event)" class="space-y-3 text-xs">
+          <input id="adminPasswordInput" type="password" required placeholder="Enter admin password" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl" />
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl">Unlock Admin Panel</button>
+        </form>
+        <div id="adminAuthError" class="mt-2.5 text-xs font-semibold text-rose-600"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN RESULT PANEL MODAL (FIREBASE) -->
+    <div id="adminResultModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'adminResultModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[390px] p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Admin Lottery Result</h3>
+          <button type="button" onclick="closeModal('adminResultModal')" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+        </div>
+        <form onsubmit="saveAdminLotteryResult(event)" class="space-y-2.5 text-xs">
+          <input id="adminTicketNo" type="text" required placeholder="Ticket Number (e.g., VL956026)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          <input id="adminMobileNo" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="Mobile Number (10 digits)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          <input id="adminWinnerName" type="text" placeholder="Winner / Customer Name (e.g., Rekha Devi)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          <input id="adminLotteryName" type="text" required placeholder="Lottery Name (e.g., Win-Win Standard)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          <select id="adminResultStatus" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white">
+            <option value="WON">WON (Winner)</option>
+            <option value="NOT_WON">NOT WON</option>
+            <option value="PENDING">PENDING</option>
+          </select>
+          <input id="adminPrizeAmount" type="text" placeholder="Winning Amount (e.g., ₹2,500,000)" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">Save Result to Firebase</button>
+        </form>
+        <div id="adminResultMsg" class="mt-3 text-xs font-semibold text-blue-700"></div>
+      </div>
+    </div>
+
+    <!-- OTHER MODALS -->
+    <div id="resultModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'resultModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[380px] p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Latest Results</h3>
+          <button type="button" onclick="closeModal('resultModal')" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex justify-between"><span>1st Prize (₹25 Crore)</span><span class="font-extrabold text-amber-700">VL956026</span></div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between"><span>2nd Prize (₹12 Crore)</span><span class="font-extrabold text-emerald-700">SL327142</span></div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex justify-between"><span>3rd Prize (₹5 Crore)</span><span class="font-extrabold text-blue-700">KC458019</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="contactModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'contactModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl text-center">
+        <h3 class="text-lg font-extrabold text-slate-900">Contact Support</h3>
+        <p class="text-xs text-slate-500 mt-1">Helpline: +91 76449 47006</p>
+        <button type="button" onclick="closeModal('contactModal')" class="mt-4 w-full bg-emerald-600 text-white font-bold text-xs py-2.5 rounded-xl">Close</button>
+      </div>
+    </div>
+
+    <div id="searchModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'searchModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">Quick Search</h3>
+        <button type="button" onclick="closeModal('searchModal'); navigateTo('ticketsView');" class="w-full text-left px-3 py-2.5 rounded-xl bg-slate-50 text-xs font-bold">Open All Lottery Categories</button>
+      </div>
+    </div>
+
+    <div id="notificationsModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'notificationsModal')">
+      <div class="bg-white rounded-2xl w-full max-w-[360px] p-5 shadow-2xl">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">Notifications</h3>
+        <div class="p-3 bg-blue-50 rounded-xl text-xs text-blue-900">New VL Series DAMAKA tickets are live now!</div>
+      </div>
+    </div>
+  </div>
+
+  <link rel="icon" href="data:," />
+</body>
+</html>
